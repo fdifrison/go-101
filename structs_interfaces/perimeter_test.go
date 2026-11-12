@@ -22,19 +22,26 @@ func TestArea(t *testing.T) {
 		t.Helper()
 		got := shape.Area()
 		if got != want {
-			t.Errorf("got %.2f want %.2f", got, want)
+			t.Errorf("%#v got %.2f want %.2f", shape, got, want)
 		}
 	}
 
-	t.Run("Compute Area Rectangle", func(t *testing.T) {
-		rect := Rectangle{12.0, 6.0}
-		want := 72.0
-		checkArea(t, rect, want)
-	})
-	t.Run("Compute Area Circle", func(t *testing.T) {
-		circ := Circle{10}
-		want := 314.1592653589793
-		checkArea(t, circ, want)
+	// Anonymous struct
+	areaTest := []struct {
+		shape Shape
+		want  float64
+	}{
+		{Rectangle{12, 6}, 72},
+		{Circle{10}, 314.1592653589793},
+		{Triangle{12, 6}, 36.40},
+	}
+
+	t.Run("Compute Area Shapes", func(t *testing.T) {
+
+		for _, test := range areaTest {
+			checkArea(t, test.shape, test.want)
+		}
+
 	})
 
 }
