@@ -54,7 +54,7 @@ func TestSearch(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected to get an error.")
 		}
-		assertError(t, err, ErrNotFound)
+		assertError(t, err, ErrValueNotFound)
 	})
 
 	t.Run("add a new value", func(t *testing.T) {
@@ -66,12 +66,46 @@ func TestSearch(t *testing.T) {
 	})
 
 	t.Run("add existing value", func(t *testing.T) {
-		word := "test"
+		key := "test"
 		definition := "this is just a test"
-		dictionary := Dictionary{word: definition}
-		err := dictionary.Add(word, "this is just a test")
-		assertError(t, err, ErrWordExists)
-		assertMapEntry(t, dictionary, word, definition)
+		dictionary := Dictionary{key: definition}
+		err := dictionary.Add(key, "this is just a test")
+		assertError(t, err, ErrValueExists)
+		assertMapEntry(t, dictionary, key, definition)
+	})
+
+	t.Run("update existing value", func(t *testing.T) {
+		key := "test"
+		value := "a value"
+		dictionary := Dictionary{key: value}
+		newValue := "a new value"
+		dictionary.Update(key, newValue)
+		assertMapEntry(t, dictionary, key, newValue)
+
+	})
+
+	t.Run("update non existing value", func(t *testing.T) {
+		key := "test"
+		value := "a value"
+		dictionary := Dictionary{}
+		err := dictionary.Update(key, value)
+		assertError(t, err, ErrWordDoesNotExist)
+
+	})
+
+	t.Run("delete a key", func(t *testing.T) {
+		key := "test"
+		dictionary := Dictionary{key: "test definition"}
+		dictionary.Delete(key)
+		_, err := dictionary.Search(key)
+		assertError(t, err, ErrValueNotFound)
+	})
+
+	t.Run("delete non existent key", func(t *testing.T) {
+		key := "test"
+		dictionary := Dictionary{}
+		err := dictionary.Delete(key)
+		assertError(t, err, ErrKeyNotFound)
 	})
 
 }
