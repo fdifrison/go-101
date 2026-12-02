@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	sleeper := &DefaultSleeper{}
+	sleeper := &CustomSleeper{1 * time.Second, time.Sleep}
 	Countdown(os.Stdout, sleeper)
 }
 
@@ -21,13 +21,17 @@ type Sleeper interface {
 
 type DefaultSleeper struct{}
 
+func (s *DefaultSleeper) Sleep() {
+	time.Sleep(1 * time.Second)
+}
+
 type CustomSleeper struct {
 	duration time.Duration
 	sleep    func(duration time.Duration)
 }
 
-func (d *DefaultSleeper) Sleep() {
-	time.Sleep(1 * time.Second)
+func (s *CustomSleeper) Sleep() {
+	s.sleep(s.duration)
 }
 
 func Countdown(out io.Writer, sleeper Sleeper) {

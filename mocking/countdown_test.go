@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"reflect"
 	"testing"
+	"time"
 )
 
 const write = "write"
@@ -22,6 +23,14 @@ func (s *SpyCountDownOper) Sleep() {
 func (s *SpyCountDownOper) Write(p []byte) (n int, err error) {
 	s.Calls = append(s.Calls, write)
 	return
+}
+
+type SpyTime struct {
+	sleepDuration time.Duration
+}
+
+func (s *SpyTime) setSleepDuration(duration time.Duration) {
+	s.sleepDuration = duration
 }
 
 func TestCountdown(t *testing.T) {
@@ -56,6 +65,16 @@ func TestCountdown(t *testing.T) {
 		}
 		if len(spy.Calls) != 3 {
 			t.Errorf("not enough calls to sleeper, want 3 got %d", len(spy.Calls))
+		}
+	})
+
+	t.Run("test custom sleet time", func(t *testing.T) {
+		sleep := 1 * time.Second
+		spy := &SpyTime{}
+		sleeper := &CustomSleeper{sleep, spy.setSleepDuration}
+		sleeper.Sleep()
+		if spy.sleepDuration != sleep {
+			t.Errorf("should have slept for %v but slept for %v", sleep, spy.sleepDuration)
 		}
 	})
 
