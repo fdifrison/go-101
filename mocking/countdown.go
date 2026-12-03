@@ -3,6 +3,7 @@ package mocking
 import (
 	"fmt"
 	"io"
+	"iter"
 	"os"
 	"time"
 )
@@ -13,7 +14,16 @@ func main() {
 }
 
 const finalWord = "Go!"
-const countdownStart = 3
+
+func countDownFrom(from int) iter.Seq[int] {
+	return func(yield func(int) bool) {
+		for i := from; i > 0; i-- {
+			if !yield(i) {
+				return
+			}
+		}
+	}
+}
 
 type Sleeper interface {
 	Sleep()
@@ -35,7 +45,7 @@ func (s *CustomSleeper) Sleep() {
 }
 
 func Countdown(out io.Writer, sleeper Sleeper) {
-	for i := countdownStart; i > 0; i-- {
+	for i := range countDownFrom(3) {
 		_, _ = fmt.Fprintln(out, i)
 		sleeper.Sleep()
 	}
